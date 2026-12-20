@@ -626,6 +626,18 @@ impl<'d> WifiDriver<'d> {
                 ),
             ))]
             dump_hesigb_enable: WIFI_DUMP_HESIGB_ENABLED != 0,
+            // Available since ESP IDF V5.5.6. The driver task cannot be created with a size of 0.
+            #[cfg(all(
+                esp_idf_version_major = "5",
+                esp_idf_version_minor = "5",
+                not(esp_idf_version_patch = "0"),
+                not(esp_idf_version_patch = "1"),
+                not(esp_idf_version_patch = "2"),
+                not(esp_idf_version_patch = "3"),
+                not(esp_idf_version_patch = "4"),
+                not(esp_idf_version_patch = "5"),
+            ))]
+            wifi_task_stack_size: WIFI_TASK_STACK_SIZE as _,
             ..Default::default()
         };
         esp!(unsafe { esp_wifi_init(&cfg) })?;
